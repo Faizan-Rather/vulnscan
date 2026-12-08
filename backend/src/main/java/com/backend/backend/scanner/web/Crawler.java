@@ -31,6 +31,9 @@ public final class Crawler {
 
     /** Crawls starting at startUrl, staying on the same host, up to MAX_PAGES pages. */
     public List<CrawledPage> crawl(String startUrl) throws Exception {
+        if (startUrl == null || startUrl.isBlank()) {
+            return List.of();
+        }
         URI start = URI.create(startUrl);
         String host = start.getHost();
 

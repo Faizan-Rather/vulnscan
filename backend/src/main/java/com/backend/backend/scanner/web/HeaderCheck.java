@@ -33,7 +33,7 @@ public class HeaderCheck implements SecurityCheck {
 
         for (CrawledPage page : pages) {
             if (page.statusCode() < 200 || page.statusCode() >= 300) continue;
-
+            if (isStaticAsset(page.url())) continue;
             checkMissingHeader(page, "content-security-policy", Severity.MEDIUM,
                     "Missing Content-Security-Policy header",
                     "Without a CSP, the browser has no restriction on which scripts, styles, or resources can run, making cross-site scripting attacks more damaging.",
@@ -72,5 +72,11 @@ public class HeaderCheck implements SecurityCheck {
                 .remediation(remediation)
                 .owasp(OWASP_CATEGORY)
                 .build());
+    }
+    private static boolean isStaticAsset(String url) {
+        String lower = url.toLowerCase();
+        return lower.endsWith(".css") || lower.endsWith(".js") || lower.endsWith(".png")
+                || lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".svg")
+                || lower.endsWith(".ico") || lower.endsWith(".woff") || lower.endsWith(".woff2");
     }
 }

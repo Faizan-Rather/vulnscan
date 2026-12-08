@@ -50,9 +50,10 @@ public class ExposedFilesCheck implements SecurityCheck {
 
     @Override
     public List<Finding> run(ScanContext ctx) throws Exception {
-        String base = ctx.targetUrl().replaceAll("/+$", "");
         List<Finding> findings = new ArrayList<>();
-
+        String targetUrl = ctx.targetUrl();
+        if (targetUrl == null || targetUrl.isBlank()) return findings;
+        String base = targetUrl.replaceAll("/+$", "");
         for (Map.Entry<String, Severity> entry : SENSITIVE_PATHS.entrySet()) {
             String path = entry.getKey();
             if (path.equals("/.well-known/vulnscan-verify.txt")) continue;   // our own file, not a real finding

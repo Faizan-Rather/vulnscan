@@ -6,7 +6,8 @@ import com.backend.backend.scanner.ScanContext;
 import com.backend.backend.scanner.ScanType;
 import com.backend.backend.scanner.SecurityCheck;
 import org.springframework.stereotype.Component;
-
+import java.util.HashMap;
+import java.util.Map;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -97,11 +98,29 @@ public class SecretsCheck implements SecurityCheck {
         }
     }
 
-    /** Reduces false positives for the generic pattern: only flag it near words like key/secret/token/password,
-     *  since a bare 32-character alphanumeric string alone is too common (hashes, IDs, etc.) to always be a secret. */
+    /** Reduces false positives for the generic pattern: requires BOTH a suggestive nearby word
+     *  AND genuine randomness in the string itself (high Shannon entropy), since a 32-character
+     *  string that's mostly repeated or sequential characters (like a test fixture) isn't a real secret. */
     private static boolean looksLikeRealSecret(String line, String match) {
         String lower = line.toLowerCase();
-        return lower.contains("key") || lower.contains("secret") || lower.contains("token") || lower.contains("password");
+        boolean hasSuggestiveContext = lower.contains("key") || lower.contains("secret")
+                || lower.contains("token") || lower.contains("password");
+        return hasSuggestiveContext && shannonEntropy(match) >= 3.5;
+    }
+
+    /** Shannon entropy in bits per character. Random strings score high; repeated or patterned text scores low. */
+    private static double shannonEntropy(String value) {
+        if (value == null || value.isEmpty()) return 0;
+        Map<Character, Integer> frequency = new HashMap<>();
+        for (char c : value.toCharArray()) {
+            frequency.merge(c, 1, Integer::sum);
+        }
+        double entropy = 0;
+        for (int count : frequency.values()) {
+            double probability = (double) count / value.length();
+            entropy -= probability * (Math.log(probability) / Math.log(2));
+        }
+        return entropy;
     }
 
     private static String mask(String value) {
