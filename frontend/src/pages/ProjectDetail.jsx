@@ -3,6 +3,10 @@ import { useParams, Link } from 'react-router-dom'
 import { getProject, uploadSource } from '../api/projects'
 import { startScan, listScans } from '../api/scans'
 import RiskTrend from '../components/RiskTrend'
+import LoadingSpinner from '../components/LoadingSpinner'
+import EmptyState from '../components/EmptyState'
+import ErrorBanner from '../components/ErrorBanner'
+import PageContainer from '../components/PageContainer'
 export default function ProjectDetail() {
     const { id } = useParams()
     const [project, setProject] = useState(null)
@@ -70,11 +74,15 @@ export default function ProjectDetail() {
             setStarting(false)
         }
     }
-    if (loading) return <p style={{ padding: 32 }}>Loading...</p>
-    if (!project) return <p style={{ padding: 32 }}>{error || 'Project not found'}</p>
+    if (loading) return <LoadingSpinner label="Loading project..." />
+    if (!project) return (
+        <div style={{ padding: 32 }}>
+            <ErrorBanner message={error || 'Project not found'} />
+        </div>
+    )
 
     return (
-        <div style={{ maxWidth: 700, margin: '40px auto', fontFamily: 'system-ui' }}>
+        <PageContainer>
             <Link to="/projects">&larr; Back to projects</Link>
             <h1>{project.name}</h1>
             <p style={{ color: '#666' }}>
@@ -108,7 +116,7 @@ export default function ProjectDetail() {
             <RiskTrend scans={scans} />
             <h3>Scan history</h3>
             {scans.length === 0 ? (
-                <p style={{ color: '#666' }}>No scans yet.</p>
+                <EmptyState title="No scans yet" message="Click Start scan above to run your first scan." />
             ) : (
                 <ul style={{ listStyle: 'none', padding: 0 }}>
                     {scans.map((s) => (
@@ -132,6 +140,6 @@ export default function ProjectDetail() {
                     ))}
                 </ul>
             )}
-        </div>
+        </PageContainer>
     )
 }

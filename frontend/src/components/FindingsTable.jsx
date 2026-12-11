@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listFindings } from '../api/findings'
-
+import LoadingSpinner from './LoadingSpinner'
+import EmptyState from './EmptyState'
 const SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO']
 
 const SEVERITY_COLORS = {
@@ -52,9 +53,9 @@ export default function FindingsTable({ scanId }) {
             </div>
 
             {loading ? (
-                <p>Loading findings...</p>
+                <LoadingSpinner label="Loading findings..." />
             ) : !data || data.content.length === 0 ? (
-                <p style={{ color: '#666' }}>No findings for this filter.</p>
+                <EmptyState title="No findings" message="No results match this filter, or the scan found nothing to report." />
             ) : (
                 <>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>

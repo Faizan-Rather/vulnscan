@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { listProjects, createProject, deleteProject } from '../api/projects'
+import PageContainer from '../components/PageContainer'
+import LoadingSpinner from '../components/LoadingSpinner'
+import EmptyState from '../components/EmptyState'
+import ErrorBanner from '../components/ErrorBanner'
 
 export default function Projects() {
     const { email, logout } = useAuth()
@@ -27,8 +31,9 @@ export default function Projects() {
     }
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        loadProjects().then()
+        loadProjects()
     }, [])
 
     async function handleCreate(e) {
@@ -59,7 +64,7 @@ export default function Projects() {
     }
 
     return (
-        <div style={{ maxWidth: 700, margin: '40px auto', fontFamily: 'system-ui' }}>
+        <PageContainer>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
                 <h1>Projects</h1>
                 <div>
@@ -76,7 +81,7 @@ export default function Projects() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         required
-                        style={{ padding: 8, width: '60%', marginRight: 8 }}
+                        style={{ padding: 8, width: '100%', maxWidth: 400, marginRight: 8, marginBottom: 8 }}
                     />
                     <select value={type} onChange={(e) => setType(e.target.value)} style={{ padding: 8 }}>
                         <option value="CODE">Code (upload zip)</option>
@@ -99,12 +104,15 @@ export default function Projects() {
                 </button>
             </form>
 
-            {error && <p style={{ color: 'red' }}>{error}</p>}
+            <ErrorBanner message={error} />
 
             {loading ? (
-                <p>Loading...</p>
+                <LoadingSpinner label="Loading your projects..." />
             ) : projects.length === 0 ? (
-                <p>No projects yet. Create one above.</p>
+                <EmptyState
+                    title="No projects yet"
+                    message="Create your first project above to start scanning."
+                />
             ) : (
                 <ul style={{ listStyle: 'none', padding: 0 }}>
                     {projects.map((p) => (
@@ -121,14 +129,14 @@ export default function Projects() {
                             <div>
                                 <Link to={`/projects/${p.id}`} style={{ fontWeight: 'bold' }}>{p.name}</Link>
                                 <span style={{ marginLeft: 8, color: '#666' }}>
-                  {p.type}{p.targetUrl ? ` · ${p.targetUrl}` : ''}
-                </span>
+                                    {p.type}{p.targetUrl ? ` · ${p.targetUrl}` : ''}
+                                </span>
                             </div>
                             <button onClick={() => handleDelete(p.id)}>Delete</button>
                         </li>
                     ))}
                 </ul>
             )}
-        </div>
+        </PageContainer>
     )
 }

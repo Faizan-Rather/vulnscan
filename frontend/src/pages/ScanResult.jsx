@@ -3,6 +3,9 @@ import { useParams, Link } from 'react-router-dom'
 import { getScan } from '../api/scans'
 import FindingsTable from '../components/FindingsTable'
 import SeverityChart from '../components/SeverityChart'
+import LoadingSpinner from '../components/LoadingSpinner'
+import ErrorBanner from "../components/ErrorBanner.jsx";
+import PageContainer from '../components/PageContainer'
 export default function ScanResult() {
     const { id } = useParams()
     const [scan, setScan] = useState(null)
@@ -30,11 +33,15 @@ export default function ScanResult() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id])
 
-    if (error) return <p style={{ padding: 32, color: 'red' }}>{error}</p>
-    if (!scan) return <p style={{ padding: 32 }}>Loading...</p>
+    if (error) return (
+        <div style={{ padding: 32 }}>
+            <ErrorBanner message={error} />
+        </div>
+    )
+    if (!scan) return <LoadingSpinner label="Loading scan..." />
 
     return (
-        <div style={{ maxWidth: 900, margin: '40px auto', fontFamily: 'system-ui' }}>
+        <PageContainer maxWidth={900}>
             <Link to={`/projects/${scan.projectId}`}>&larr; Back to project</Link>
             <h1>Scan #{scan.id}</h1>
             <p>
@@ -51,6 +58,6 @@ export default function ScanResult() {
             <SeverityChart summary={scan.summary} />
 
             {scan.status === 'COMPLETED' && <FindingsTable scanId={scan.id} />}
-        </div>
+        </PageContainer>
     )
 }

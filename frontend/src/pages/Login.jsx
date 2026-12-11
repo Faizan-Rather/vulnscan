@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import PageContainer from "../components/PageContainer.jsx";
+import ErrorBanner from "../components/ErrorBanner.jsx";
 
 export default function Login() {
     const [email, setEmail] = useState('')
@@ -23,9 +25,8 @@ export default function Login() {
             setLoading(false)
         }
     }
-
     return (
-        <div style={{ maxWidth: 360, margin: '80px auto', fontFamily: 'system-ui' }}>
+        <PageContainer maxWidth={360}>
             <h1>Log in</h1>
             <form onSubmit={handleSubmit}>
                 <div style={{ marginBottom: 12 }}>
@@ -48,12 +49,12 @@ export default function Login() {
                         style={{ width: '100%', padding: 8 }}
                     />
                 </div>
-                {error && <p style={{ color: 'red' }}>{error}</p>}
+                <ErrorBanner message={error} />
                 <button type="submit" disabled={loading} style={{ padding: '8px 16px' }}>
                     {loading ? 'Logging in...' : 'Log in'}
                 </button>
             </form>
             <p>No account? <Link to="/register">Register</Link></p>
-        </div>
+        </PageContainer>
     )
 }
