@@ -19,6 +19,8 @@ vulnscan:
     expiration-minutes: 120
   osv-url: https://api.osv.dev/v1/query
   storage-dir: ${STORAGE_DIR:./storage}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
 server:
+  port: ${PORT:8080}
   error:
     include-message: always
