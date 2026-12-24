@@ -24,7 +24,6 @@ Crawls a verified website and checks for: missing security headers (CSP, HSTS, X
 ## Security by design
 
 - **SSRF protection:** every outbound request (crawling, verification, probing) is checked against private/internal IP ranges and the cloud metadata endpoint before it's sent.
-- **Domain ownership verification:** a website can't be scanned until its owner proves control by hosting a generated token at a specific path, the same pattern used by Google Search Console and SSL certificate authorities.
 - **Safe zip extraction:** uploaded archives are checked for path traversal (zip-slip) and size limits before extraction.
 
 ## Architecture
